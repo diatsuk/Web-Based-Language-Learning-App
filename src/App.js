@@ -1,24 +1,58 @@
-import logo from './logo.svg';
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import './App.css';
+import React, { useEffect, useState } from 'react';
 
-function App() {
+import Header from "./pages/Header";
+import Translator from "./pages/Translator"; 
+import Dummy from "./pages/Dummy";
+import Chatbot from "./pages/Chatbot";
+import SavedWords from './pages/SavedWords';
+import Login from './pages/Login';
+import FlashCardsPage from "./pages/Flashcards";
+import ContextExplainerPage from "./pages/Context";
+
+function WelcomeBanner({ user }) {
+  if (!user) return <h2>Welcome,</h2>;
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div style={{ backgroundColor: '#e0f7fa', padding: '10px', borderRadius: '5px', marginBottom: '15px' }}>
+      <h2>Welcome, {user.name || user.email}!</h2>
     </div>
+  );
+}
+
+
+
+function App() { 
+  const [user, setUser] = useState(null); 
+  const [loadingUser, setLoadingUser] = useState(true); 
+
+useEffect(() => {
+  fetch('http://localhost:5000/api/current_user', { credentials: 'include' })
+    .then(res => res.json())
+    .then(data => {
+      console.log("Frontend received user:", data);
+      setUser(data);
+    })
+    .catch(() => setUser(null))
+    .finally(() => setLoadingUser(false));
+}, []);
+
+
+  if (loadingUser) return <p>Loading...</p>;
+
+  return (
+    <Router>
+      <Header /> 
+      <WelcomeBanner user={user} />
+      { <Login />}
+      <Routes> 
+        <Route path="/" element={<Translator />} /> 
+        <Route path="/chat" element={<Chatbot />} />
+        <Route path="/FlashCardsPage" element={<FlashCardsPage />} />
+        <Route path="/SavedWords" element={<SavedWords />} />
+        <Route path="/ContextExplainerPage" element={<ContextExplainerPage />} />
+      </Routes> 
+    </Router>
   );
 }
 
